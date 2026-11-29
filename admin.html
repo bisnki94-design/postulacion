@@ -68,6 +68,10 @@
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 40; padding: 16px; }
   .sheet { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; width: min(100%, 520px); display: flex; flex-direction: column; gap: 10px; max-height: 100%; overflow: auto; }
   .sheet textarea { min-height: 240px; width: 100%; }
+  .warow { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 8px 0; }
+  .warow.done { opacity: .55; }
+  .warow > span { min-width: 0; overflow-wrap: anywhere; }
+  .warow a.btn { flex: none; background: #1fa855; border-color: #1fa855; color: #fff; }
   details summary { cursor: pointer; font-weight: 700; }
   .newb { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding: 8px 0; }
 </style>
@@ -78,6 +82,7 @@
   <div class="top-inner">
     <div class="brand"><img src="logo.png" alt="Logo Guardias Paraguay" onerror="this.style.display='none'"><div>Guardias Paraguay<small>Panel privado</small></div></div>
     <div class="row">
+      <a class="small" href="curriculum.html" style="color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:.85rem;font-weight:700">Currículum</a>
       <span class="muted" id="who"></span>
       <button class="small" id="logout" type="button" hidden>Salir</button>
     </div>
@@ -96,37 +101,10 @@
     </form>
   </section>
 
-  <div id="app" hidden style="display:flex;flex-direction:column;gap:16px">
-    <div class="row" id="tabs">
-      <button type="button" class="primary" id="tabPost">Postulantes</button>
-      <button type="button" id="tabSol">Trámites de carnet <span id="solBadge" class="muted"></span></button>
-      <a href="curriculum.html" id="tabCv" style="display:inline-flex;align-items:center;min-height:44px;padding:9px 14px;font-weight:600;color:var(--text);text-decoration:none;background:var(--field);border:1px solid var(--line);border-radius:10px">Currículum</a>
-    </div>
-
-    <div id="vSol" hidden style="display:flex;flex-direction:column;gap:16px">
-      <section class="panel" aria-label="Filtros de trámites">
-        <div class="row">
-          <input id="sq" type="search" placeholder="Buscar por nombre, cédula, teléfono o ciudad">
-          <select id="sEstado" aria-label="Estado">
-            <option value="">Todos los estados</option><option value="nueva">Nueva</option><option value="en_proceso">En proceso</option><option value="lista">Lista</option><option value="entregada">Entregada</option>
-          </select>
-          <select id="sTipo" aria-label="Trámite">
-            <option value="">Todos los trámites</option><option value="renovacion|guardia">Renovación · Guardia</option><option value="renovacion|escolta">Renovación · Escolta</option><option value="primera_vez|guardia">Primera vez · Guardia</option><option value="primera_vez|escolta">Primera vez · Escolta</option>
-          </select>
-          <label class="check"><input id="sImpago" type="checkbox"> Solo sin pagar</label>
-        </div>
-      </section>
-      <div class="row" style="justify-content: space-between">
-        <span class="count" id="sCount"></span>
-        <button type="button" id="sRefresh">Actualizar</button>
-      </div>
-      <div id="sGrid" class="grid"></div>
-    </div>
-
-    <div id="vPost" style="display:flex;flex-direction:column;gap:16px">
+  <div id="app" hidden>
     <section class="panel" aria-label="Filtros">
       <div class="row">
-        <input id="q" type="search" placeholder="Buscar por nombre, ciudad, barrio, dirección o teléfono">
+        <input id="q" type="search" placeholder="Buscar por nombre, ciudad, barrio o teléfono">
         <select id="city" aria-label="Ciudad"></select>
         <select id="barrio" aria-label="Barrio"></select>
         <select id="avail" aria-label="Disponibilidad">
@@ -139,6 +117,9 @@
           <option value="">Toda fecha</option><option value="1">Hoy</option><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option>
         </select>
         <select id="noEmp" aria-label="Excluir ex empleados de" hidden></select>
+        <select id="fContact" aria-label="Contactados">
+          <option value="">Contactados: todos</option><option value="no">Solo sin contactar</option><option value="si">Solo ya contactados</option>
+        </select>
       </div>
       <div class="row">
         <label class="check"><input id="fMov" type="checkbox"> Con movilidad propia</label>
@@ -167,13 +148,13 @@
       <div class="row">
         <button type="button" id="refresh">Actualizar</button>
         <button type="button" id="csv">Descargar CSV</button>
+        <button type="button" id="waAll">Contactar por WhatsApp</button>
         <button type="button" id="copyAll" class="primary">Copiar fichas mostradas</button>
       </div>
     </div>
 
     <div id="grid" class="grid"></div>
     <div class="row" style="justify-content:center"><button type="button" id="more" hidden>Ver más</button></div>
-    </div>
   </div>
 </main>
 
@@ -183,6 +164,18 @@
     <p class="muted">Tocá Copiar. Si no se copia, mantené apretado el texto, elegí Seleccionar todo y después Copiar.</p>
     <textarea id="modalText" readonly></textarea>
     <div class="row"><button type="button" id="modalCopy" class="primary">Copiar</button><button type="button" id="modalClose">Cerrar</button></div>
+  </div>
+</div>
+
+<div id="waModal" class="modal" hidden>
+  <div class="sheet" style="width:min(100%,640px);max-height:92vh;overflow:auto">
+    <h2 style="margin:0;font-size:1.15rem">Contactar por WhatsApp</h2>
+    <p class="muted">Escribí el mensaje. <b>{nombre}</b> se cambia por el nombre de cada postulante. Después tocá <b>WhatsApp</b> en cada uno: se abre su chat con el mensaje listo y solo tenés que enviarlo.</p>
+    <textarea id="waMsg" style="min-height:120px"></textarea>
+    <label class="check"><input id="waHide" type="checkbox" checked> Ocultar los que ya contacté</label>
+    <div class="muted" id="waCount"></div>
+    <div id="waList"></div>
+    <div class="row"><button type="button" id="waClose">Cerrar</button></div>
   </div>
 </div>
 
@@ -197,7 +190,7 @@
   // ============================================================
 
   var $ = function (id) { return document.getElementById(id); };
-  var sb = null, solOK = true, sols = [], people = [], ciudades = [], barriosDB = [], shown = [], limit = 60, PAGE = 60;
+  var sb = null, people = [], ciudades = [], barriosDB = [], shown = [], limit = 60, PAGE = 60;
 
   function norm(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -230,7 +223,7 @@
       $("pass").value = ""; enter(r.data.session);
     });
   });
-  $("logout").addEventListener("click", function () { sb.auth.signOut().then(function () { people = []; sols = []; showLogin(); }); });
+  $("logout").addEventListener("click", function () { sb.auth.signOut().then(function () { people = []; showLogin(); }); });
 
   function enter(session) {
     $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false;
@@ -258,11 +251,9 @@
     Promise.all([
       fetchAll("postulantes", "*", "creado_en", false),
       fetchAll("ciudades", "id,nombre,departamento_id", "nombre", true),
-      fetchAll("barrios", "id,ciudad_id,nombre", "nombre", true),
-      fetchAll("solicitudes", "*", "creado_en", false).catch(function () { return null; })
+      fetchAll("barrios", "id,ciudad_id,nombre", "nombre", true)
     ]).then(function (r) {
       people = r[0]; ciudades = r[1]; barriosDB = r[2];
-      solOK = r[3] !== null; sols = r[3] || []; renderSol();
       limit = PAGE; llenarFiltros(); render(); armarNuevos();
     }).catch(function () {
       $("count").textContent = "No se pudieron cargar los datos. Probá Actualizar o entrá de nuevo.";
@@ -301,11 +292,12 @@
 
   function visibles() {
     var q = norm($("q").value), city = $("city").value, bar = $("barrio").value, av = $("avail").value, edu = $("edu").value;
+    var ct = $("fContact").value;
     var ne = $("noEmp").value, mov = $("fMov").checked, exp = $("fExp").checked, ant = $("fAnt").checked, w = parseInt($("when").value, 10);
     var desde = w ? Date.now() - (w === 1 ? 24 : w * 24) * 3600 * 1000 : 0;
     if (w === 1) { var d0 = new Date(); d0.setHours(0, 0, 0, 0); desde = d0.getTime(); }
     return people.filter(function (p) {
-      if (q && norm(fullName(p) + " " + p.ciudad + " " + (p.barrio || "") + " " + (p.direccion || "") + " " + p.telefono).indexOf(q) < 0) return false;
+      if (q && norm(fullName(p) + " " + p.ciudad + " " + (p.barrio || "") + " " + p.telefono).indexOf(q) < 0) return false;
       if (city && norm(p.ciudad) !== city) return false;
       if (bar && norm(p.barrio) !== bar) return false;
       if (av && p.disponibilidad !== av) return false;
@@ -315,6 +307,8 @@
       if (ant && !p.sin_antecedentes) return false;
       if (ne && (p.empresas_anteriores || []).map(norm).indexOf(ne) > -1) return false;
       if (desde && new Date(p.creado_en).getTime() < desde) return false;
+      if (ct === "no" && p.ultimo_contacto) return false;
+      if (ct === "si" && !p.ultimo_contacto) return false;
       return true;
     });
   }
@@ -322,12 +316,12 @@
   function fichaText(p) {
     var L = ["FICHA DE POSTULANTE", "Nombre: " + fullName(p), "Edad: " + p.edad + " años", "Ciudad: " + p.ciudad];
     if (p.barrio) L.push("Barrio / zona: " + p.barrio);
-    if ($("inclDir").checked && p.direccion) L.push("Dirección / referencia: " + p.direccion);
     L.push("Experiencia como guardia: " + yn(p.trabajo_guardia), "Movilidad propia: " + yn(p.movilidad_propia), "Educación: " + p.educacion, "Disponibilidad: " + p.disponibilidad);
     if ((p.empresas_anteriores || []).length) L.push("Empresas anteriores: " + p.empresas_anteriores.join(", "));
     if ($("inclAnt").checked) L.push("Antecedentes penales: " + (p.sin_antecedentes ? "Libre" : "No libre") + " (declarado por el postulante, no verificado)");
     if ($("inclPhone").checked) L.push("Teléfono: " + p.telefono);
     if ($("inclCed").checked && p.cedula) L.push("Cédula: " + p.cedula);
+    if ($("inclDir").checked && p.direccion) L.push("Dirección: " + p.direccion);
     return L.join("\n");
   }
   function waLink(tel) {
@@ -360,6 +354,7 @@
         + "<dt>Postuló el</dt><dd>" + fmtDate(p.creado_en) + "</dd>"
         + "</dl>"
         + '<div class="chips"><span class="chip">' + esc(p.disponibilidad) + "</span>"
+        + (p.ultimo_contacto ? '<span class="chip ok">Contactado el ' + fmtDate(p.ultimo_contacto) + "</span>" : "")
         + '<span class="chip ' + (p.movilidad_propia ? "ok" : "") + '">' + (p.movilidad_propia ? "Con movilidad" : "Sin movilidad") + "</span>"
         + '<span class="chip ' + (p.trabajo_guardia ? "ok" : "") + '">' + (p.trabajo_guardia ? "Con experiencia" : "Sin experiencia") + "</span>"
         + (p.trabajo_guardia && (p.empresas_anteriores || []).indexOf("Ninguna") > -1 ? '<span class="chip warn">Revisar: dice tener experiencia pero ninguna empresa</span>' : "")
@@ -367,7 +362,6 @@
         + '<div class="contact"><span>Contacto: <b>' + esc(p.telefono) + '</b></span><a href="' + waLink(p.telefono) + '" target="_blank" rel="noopener">Abrir WhatsApp</a></div>'
         + '<div class="actions"><button class="primary small" type="button" data-copy="' + i + '">Copiar ficha</button>'
         + '<a class="btn" href="https://wa.me/?text=' + encodeURIComponent(fichaText(p)) + '" target="_blank" rel="noopener">Enviar por WhatsApp</a>'
-        + '<button class="small" type="button" data-cv="' + i + '">Armar currículum</button>'
         + '<button class="small" type="button" data-del="' + i + '">Eliminar</button></div>'
         + "</article>";
     }).join("");
@@ -375,10 +369,46 @@
   }
   $("more").addEventListener("click", function () { limit += PAGE; render(); });
 
-  ["q", "city", "barrio", "avail", "edu", "when", "noEmp", "fMov", "fExp", "fAnt", "inclPhone", "inclAnt", "inclCed", "inclDir"].forEach(function (id) {
+  ["q", "city", "barrio", "avail", "edu", "when", "noEmp", "fMov", "fExp", "fAnt", "inclPhone", "inclAnt", "inclCed", "inclDir", "fContact"].forEach(function (id) {
     $(id).addEventListener(id === "q" ? "input" : "change", function () {
       if (id === "city") llenarBarrios();
       limit = PAGE; render();
+    });
+  });
+
+  // ---------- Contactar por WhatsApp (uno por uno, con mensaje listo) ----------
+  var WA_DEFAULT = "Hola {nombre}, te escribe Adriano de Guardias Paraguay. Te contacto por tu postulación a la bolsa de trabajo. ¿Seguís buscando trabajo como guardia?";
+  var waList = [], waRows = [];
+  function waLoad() { try { return localStorage.getItem("waMsg") || WA_DEFAULT; } catch (e) { return WA_DEFAULT; } }
+  function waSave(t) { try { localStorage.setItem("waMsg", t); } catch (e) { } }
+  function primerNombre(p) { var w = String(p.nombres || "").trim().split(/\s+/)[0] || ""; return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }
+  function waTexto(p) { return $("waMsg").value.replace(/\{nombre\}/gi, primerNombre(p)).replace(/\{ciudad\}/gi, p.ciudad || "").trim(); }
+  function waRender() {
+    var hide = $("waHide").checked;
+    waRows = waList.filter(function (p) { return !(hide && p.ultimo_contacto && !p._ahora); });
+    var ya = waList.filter(function (p) { return p.ultimo_contacto && !p._ahora; }).length;
+    $("waCount").textContent = waRows.length + " para contactar" + (ya ? " · " + ya + " ya contactados" + (hide ? " (ocultos)" : "") : "");
+    $("waList").innerHTML = waRows.length ? waRows.map(function (p, i) {
+      return '<div class="warow' + (p._ahora ? " done" : "") + '"><span><b>' + esc(fullName(p)) + '</b><br><span class="muted">' + esc(p.ciudad) + " · " + esc(p.telefono)
+        + (p.ultimo_contacto && !p._ahora ? " · contactado el " + fmtDate(p.ultimo_contacto) : "") + "</span></span>"
+        + '<a class="btn" target="_blank" rel="noopener" data-wa="' + i + '" href="' + waLink(p.telefono) + "?text=" + encodeURIComponent(waTexto(p)) + '">' + (p._ahora ? "Enviado ✓" : "WhatsApp") + "</a></div>";
+    }).join("") : '<div class="empty">No hay postulantes para contactar con estos filtros.</div>';
+  }
+  $("waAll").addEventListener("click", function () {
+    if (!shown.length) { toast("No hay postulantes en la lista."); return; }
+    waList = shown.slice(); $("waMsg").value = waLoad(); $("waModal").hidden = false; waRender();
+  });
+  $("waMsg").addEventListener("input", function () { waSave(this.value); waRender(); });
+  $("waHide").addEventListener("change", waRender);
+  $("waClose").addEventListener("click", function () { $("waModal").hidden = true; waList.forEach(function (p) { delete p._ahora; }); render(); });
+  $("waList").addEventListener("click", function (e) {
+    var a = e.target.closest("[data-wa]"); if (!a) return;
+    var p = waRows[+a.getAttribute("data-wa")]; if (!p) return;
+    p._ahora = true; a.textContent = "Enviado ✓"; a.closest(".warow").classList.add("done");
+    var ahora = new Date().toISOString();
+    sb.from("postulantes").update({ ultimo_contacto: ahora }).eq("id", p.id).then(function (r) {
+      if (r.error) { toast("No se pudo marcar como contactado (¿corriste el SQL?)."); return; }
+      p.ultimo_contacto = ahora;
     });
   });
 
@@ -399,8 +429,6 @@
   $("grid").addEventListener("click", function (e) {
     var c = e.target.closest("[data-copy]");
     if (c) { copy(fichaText(shown[+c.getAttribute("data-copy")]), "Ficha copiada"); return; }
-    var cv = e.target.closest("[data-cv]");
-    if (cv) { armarCV(shown[+cv.getAttribute("data-cv")]); return; }
     var b = e.target.closest("[data-del]"); if (!b) return;
     if (!b.getAttribute("data-armed")) {
       b.setAttribute("data-armed", "1"); b.textContent = "Tocá de nuevo para eliminar";
@@ -414,104 +442,6 @@
       llenarFiltros(); render(); armarNuevos(); toast("Ficha eliminada");
     });
   });
-
-  // ---------- Trámites de carnet ----------
-  var SERV = { renovacion: "Renovación de carnet", primera_vez: "Primera vez" };
-  var CAT = { guardia: "Guardia de seguridad", escolta: "Escolta" };
-  var EST = { nueva: "Nueva", en_proceso: "En proceso", lista: "Lista", entregada: "Entregada" };
-  // Mensaje que se abre en WhatsApp al tocar "Escribir". {nombre}, {servicio} y {precio} se completan solos.
-  var MSG_SOL = "Hola {nombre}, te escribimos de Guardias Paraguay por tu solicitud de {servicio} ({precio}). Para avanzar necesitamos: antecedente policial, fotocopia de cédula de identidad y foto tipo carnet. El tiempo aproximado para retirar es de 15 días. El pago puede ser en efectivo o por transferencia.";
-  function gs(n) { return "Gs. " + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
-  function fmtDia(s) { var p = String(s || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
-  function servTxt(s) { return (SERV[s.tipo] || s.tipo) + " · " + (CAT[s.categoria] || s.categoria); }
-  function solVisibles() {
-    var q = norm($("sq").value), es = $("sEstado").value, tp = $("sTipo").value, imp = $("sImpago").checked;
-    return sols.filter(function (s) {
-      if (q && norm(s.nombres + " " + s.apellidos + " " + s.cedula + " " + s.telefono + " " + s.ciudad).indexOf(q) < 0) return false;
-      if (es && s.estado !== es) return false;
-      if (tp && (s.tipo + "|" + s.categoria) !== tp) return false;
-      if (imp && s.pagado) return false;
-      return true;
-    });
-  }
-  function renderSol() {
-    var nuevas = sols.filter(function (s) { return s.estado === "nueva"; }).length;
-    $("solBadge").textContent = solOK && nuevas ? "(" + nuevas + " nuevas)" : "";
-    if (!solOK) { $("sCount").textContent = "Todavía no está creada la tabla de trámites. Corré solicitudes.sql en Supabase."; $("sGrid").innerHTML = ""; return; }
-    var list = solVisibles();
-    $("sCount").textContent = list.length + " de " + sols.length + (sols.length === 1 ? " solicitud" : " solicitudes");
-    if (!list.length) { $("sGrid").innerHTML = '<div class="empty">No hay solicitudes con esos filtros.</div>'; return; }
-    $("sGrid").innerHTML = list.map(function (s) {
-      var nombre = (s.nombres + " " + s.apellidos).replace(/\s+/g, " ").trim();
-      var msg = MSG_SOL.replace("{nombre}", s.nombres).replace("{servicio}", servTxt(s).toLowerCase()).replace("{precio}", gs(s.precio_gs));
-      return '<article class="fcard">'
-        + '<div class="head"><div class="tag">' + esc(servTxt(s)) + '</div><h2>' + esc(nombre) + '</h2><div class="sub">' + esc(gs(s.precio_gs)) + " · " + fmtDate(s.creado_en) + "</div></div>"
-        + "<dl><dt>Cédula</dt><dd>" + esc(s.cedula) + "</dd>"
-        + "<dt>Ciudad</dt><dd>" + esc(s.ciudad) + "</dd>"
-        + (s.empresa ? "<dt>Empresa</dt><dd>" + esc(s.empresa) + "</dd>" : "")
-        + (s.vencimiento ? "<dt>Vence el carnet</dt><dd>" + fmtDia(s.vencimiento) + "</dd>" : "")
-        + (s.nota ? "<dt>Nota</dt><dd>" + esc(s.nota) + "</dd>" : "")
-        + "</dl>"
-        + '<div class="contact"><span>Contacto: <b>' + esc(s.telefono) + '</b></span><a href="' + waLink(s.telefono) + "?text=" + encodeURIComponent(msg) + '" target="_blank" rel="noopener">Escribir por WhatsApp</a></div>'
-        + '<div class="actions">'
-        + '<select data-sest="' + esc(s.id) + '" aria-label="Estado">' + Object.keys(EST).map(function (k) { return '<option value="' + k + '"' + (s.estado === k ? " selected" : "") + ">" + EST[k] + "</option>"; }).join("") + "</select>"
-        + '<label class="check"><input type="checkbox" data-spag="' + esc(s.id) + '"' + (s.pagado ? " checked" : "") + "> Pagado</label>"
-        + '<button class="small" type="button" data-sdel="' + esc(s.id) + '">Eliminar</button></div>'
-        + "</article>";
-    }).join("");
-  }
-  ["sq", "sEstado", "sTipo", "sImpago"].forEach(function (id) { $(id).addEventListener(id === "sq" ? "input" : "change", renderSol); });
-  $("sRefresh").addEventListener("click", function () {
-    fetchAll("solicitudes", "*", "creado_en", false).then(function (r) { solOK = true; sols = r; renderSol(); toast("Actualizado"); })
-      .catch(function () { solOK = false; sols = []; renderSol(); });
-  });
-  function guardarSol(id, cambios, ok) {
-    sb.from("solicitudes").update(cambios).eq("id", id).then(function (r) {
-      if (r.error) { toast("No se pudo guardar. Probá de nuevo."); renderSol(); return; }
-      sols.forEach(function (s) { if (s.id === id) Object.keys(cambios).forEach(function (k) { s[k] = cambios[k]; }); });
-      renderSol(); toast(ok);
-    });
-  }
-  $("sGrid").addEventListener("change", function (e) {
-    var t = e.target;
-    if (t.getAttribute("data-sest")) guardarSol(t.getAttribute("data-sest"), { estado: t.value }, "Estado: " + EST[t.value]);
-    else if (t.getAttribute("data-spag")) guardarSol(t.getAttribute("data-spag"), { pagado: t.checked }, t.checked ? "Marcado como pagado" : "Marcado como sin pagar");
-  });
-  $("sGrid").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-sdel]"); if (!b) return;
-    if (!b.getAttribute("data-armed")) {
-      b.setAttribute("data-armed", "1"); b.textContent = "Tocá de nuevo para eliminar";
-      setTimeout(function () { if (b.isConnected) { b.removeAttribute("data-armed"); b.textContent = "Eliminar"; } }, 4000);
-      return;
-    }
-    var id = b.getAttribute("data-sdel");
-    sb.from("solicitudes").delete().eq("id", id).then(function (r) {
-      if (r.error) { toast("No se pudo eliminar. Probá de nuevo."); return; }
-      sols = sols.filter(function (s) { return s.id !== id; }); renderSol(); toast("Solicitud eliminada");
-    });
-  });
-  function verTab(sol) {
-    $("vSol").hidden = !sol; $("vPost").hidden = sol;
-    $("tabSol").className = sol ? "primary" : ""; $("tabPost").className = sol ? "" : "primary";
-  }
-  $("tabPost").addEventListener("click", function () { verTab(false); });
-  $("tabSol").addEventListener("click", function () { verTab(true); });
-  verTab(false);
-
-  // ---------- Currículum con los datos de la ficha ----------
-  // Los datos viajan por este mismo navegador (se borran apenas los lee el generador, o a los 10 minutos).
-  function armarCV(p) {
-    if (!p) return;
-    var d = {
-      t: Date.now(), nombre: fullName(p), cel: p.telefono || "", ci: p.cedula || "", edad: p.edad,
-      ciu: p.ciudad || "", bar: p.barrio || "", dir: p.direccion || "",
-      educacion: p.educacion || "", empresas: p.empresas_anteriores || [],
-      guardia: !!p.trabajo_guardia, movil: !!p.movilidad_propia, disp: p.disponibilidad || ""
-    };
-    try { localStorage.setItem("gp_cv_prefill", JSON.stringify(d)); }
-    catch (e) { toast("Este navegador no deja pasar los datos. Abrí el generador y cargalos a mano."); return; }
-    if (!window.open("curriculum.html", "_blank")) location.href = "curriculum.html";
-  }
 
   // ---------- Barrios nuevos ----------
   function armarNuevos() {
