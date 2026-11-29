@@ -248,9 +248,20 @@
       fetchAll("barrios", "id,ciudad_id,nombre", "nombre", true)
     ]).then(function (r) {
       people = r[0]; ciudades = r[1]; barriosDB = r[2];
+      marcarRepetidos();
       limit = PAGE; llenarFiltros(); render(); armarNuevos();
     }).catch(function () {
       $("count").textContent = "No se pudieron cargar los datos. Probá Actualizar o entrá de nuevo.";
+    });
+  }
+  function marcarRepetidos() {
+    var ced = {}, tel = {};
+    function k1(p) { var c = String(p.cedula || "").replace(/\D/g, ""); return c.length >= 5 ? c : ""; }
+    function k2(p) { var t = String(p.telefono || "").replace(/\D/g, ""); return t.length >= 8 ? t.slice(-9) : ""; }
+    people.forEach(function (p) { var a = k1(p), b = k2(p); if (a) ced[a] = (ced[a] || 0) + 1; if (b) tel[b] = (tel[b] || 0) + 1; });
+    people.forEach(function (p) {
+      var a = k1(p), b = k2(p);
+      p._dup = (a && ced[a] > 1) ? "cédula" : (b && tel[b] > 1) ? "teléfono" : "";
     });
   }
   $("refresh").addEventListener("click", cargar);
@@ -346,6 +357,7 @@
         + "<dt>Postuló el</dt><dd>" + fmtDate(p.creado_en) + "</dd>"
         + "</dl>"
         + '<div class="chips"><span class="chip">' + esc(p.disponibilidad) + "</span>"
+        + (p._dup ? '<span class="chip warn">Repetido (misma ' + p._dup + ')</span>' : "")
         + (p.ultimo_contacto ? '<span class="chip ok">Contactado el ' + fmtDate(p.ultimo_contacto) + "</span>" : "")
         + '<span class="chip ' + (p.movilidad_propia ? "ok" : "") + '">' + (p.movilidad_propia ? "Con movilidad" : "Sin movilidad") + "</span>"
         + '<span class="chip ' + (p.trabajo_guardia ? "ok" : "") + '">' + (p.trabajo_guardia ? "Con experiencia" : "Sin experiencia") + "</span>"
