@@ -77,7 +77,7 @@
   .field > label, .field > .q { display: block; font-weight: 600; margin-bottom: 6px; }
   .hint { display: block; font-weight: 400; font-size: .82rem; color: var(--muted); margin-top: 2px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-  input[type=text], input[type=tel], input[type=number], select {
+  input[type=text], input[type=tel], input[type=number], input[type=search], select {
     width: 100%; background: var(--field); color: var(--text);
     border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px;
     font: inherit; min-height: 48px;
@@ -94,6 +94,10 @@
   }
   .opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
   .opt:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .emplist { max-height: 250px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px; background: var(--field); border: 1px solid var(--line); border-radius: 12px; }
+  .emplist .opt { padding: 10px 12px; font-size: .92rem; }
+  .empsel { margin-top: 8px; font-size: .88rem; color: var(--muted); }
+  .empsel b { color: var(--gold); }
   .opts.list { flex-direction: column; }
   .opts.list .opt { flex: none; text-align: left; display: flex; gap: 10px; align-items: center; }
   .opts.list .opt input { position: static; opacity: 1; width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
@@ -252,7 +256,9 @@
 
       <div class="field" data-f="empresas">
         <span class="q">¿En qué empresas trabajó antes? <span class="hint">Elegí hasta 3</span></span>
-        <div class="opts list" id="empresas"></div>
+        <input id="empBuscar" type="search" placeholder="Buscar empresa..." autocomplete="off" style="margin-bottom:8px">
+        <div class="opts list emplist" id="empresas"></div>
+        <div class="empsel" id="empSel" hidden></div>
         <input id="empresaTxt" type="text" placeholder="Escribí el nombre de la empresa (si son varias, separalas con coma)" maxlength="120" hidden style="margin-top:8px">
         <div class="err" hidden></div>
       </div>
@@ -371,6 +377,19 @@
       if (t.checked && t.value !== "Ninguna") all.forEach(function (x) { if (x.value === "Ninguna") x.checked = false; });
       var marcadas = all.filter(function (x) { return x.checked; });
       if (marcadas.length > 3) { t.checked = false; fieldError("empresas", "Podés elegir hasta 3."); } else fieldError("empresas", "");
+      resumen();
+    });
+    function resumen() {
+      var m = [].slice.call(box.querySelectorAll("input:checked")).map(function (x) { return x.value; });
+      $("empSel").hidden = !m.length; $("empSel").innerHTML = m.length ? "Elegiste: <b></b>" : "";
+      if (m.length) $("empSel").querySelector("b").textContent = m.join(", ");
+    }
+    $("empBuscar").addEventListener("input", function () {
+      var q = this.value.toLowerCase().trim();
+      [].slice.call(box.children).forEach(function (l) {
+        var v = l.textContent.toLowerCase(), fija = v === "otra" || v === "ninguna";
+        l.hidden = !!q && !fija && v.indexOf(q) < 0;
+      });
     });
   }
 
