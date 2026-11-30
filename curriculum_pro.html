@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Currículum profesional | Guardias Paraguay</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap">
+<style>
+  :root {
+    --navy: #0b1b34; --navy2: #12294d; --bg: #0d1424; --card: #17213a; --line: #2a3a5e;
+    --text: #f4f6fb; --muted: #aab4cc; --accent: #d7142f; --gold: #f2b632; --field: #0f1830; --ok: #1fa855;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: radial-gradient(1200px 500px at 50% -100px, #1b2f5a 0%, var(--bg) 60%) no-repeat, var(--bg);
+    color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.5; min-height: 100vh;
+  }
+  .top { background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%); border-bottom: 4px solid var(--accent); box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+  .top-inner { max-width: 1180px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  .hdr-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .hdr-right a.btn { text-decoration: none; display: inline-block; }
+  .loginbox { max-width: 380px; margin: 40px auto; padding: 0 16px; }
+  .loginerr { color: #ff8a8a; margin-top: 10px; font-weight: 600; }
+  .top img { height: 48px; width: 48px; object-fit: contain; border-radius: 50%; background: #fff; padding: 2px; border: 2px solid var(--gold); }
+  .top .name { font-weight: 800; letter-spacing: .04em; text-transform: uppercase; line-height: 1.1; }
+  .top .name small { display: block; color: var(--gold); font-weight: 600; letter-spacing: .12em; font-size: .68rem; margin-top: 3px; }
+
+  .layout { max-width: 1180px; margin: 0 auto; padding: 18px 16px 120px; display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 22px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 16px; font-size: .92rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 12px; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .f { margin-bottom: 12px; min-width: 0; }
+  .f:last-child { margin-bottom: 0; }
+  .f label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+  .f .hint { font-weight: 400; color: var(--muted); font-size: .8rem; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  input[type=text], input[type=tel], input[type=number], input[type=date], select, textarea {
+    width: 100%; background: var(--field); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
+    padding: 11px 12px; font: inherit; min-height: 46px;
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .job { border: 1px dashed var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  button { font: inherit; cursor: pointer; }
+  .btn { padding: 11px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); color: var(--text); font-weight: 700; }
+  .btn.small { padding: 6px 12px; font-size: .85rem; }
+  .btn.red { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.green { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .f label.chk { display: flex; align-items: center; gap: 8px; font-weight: 400; margin: 8px 0 0; }
+  .chk input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .jobhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; }
+
+  .preview { position: sticky; top: 12px; }
+  @media (max-width: 900px) { .preview { position: static; } }
+  .preview h2 { margin: 0 0 10px; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .sheetwrap { width: 100%; background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.45); position: relative; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(11,27,52,.96); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; }
+  .bar-inner { max-width: 1180px; margin: 0 auto; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .bar .btn { flex: 1 1 140px; max-width: 240px; padding: 13px 16px; }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 86px; background: #4a1620; border: 1px solid #ff8a8a; color: #ffd0d0; padding: 10px 16px; border-radius: 10px; font-weight: 600; z-index: 6; max-width: 92vw; text-align: center; }
+
+  input[type=file] { width: 100%; background: var(--field); color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; padding: 10px; font: inherit; }
+  /* ===== Hoja profesional (A4: 794 x 1123 px) ===== */
+  #cv { width: 794px; min-height: 1123px; background: #fff; color: #1b2433; display: flex; font-family: Carlito, Calibri, "Segoe UI", Arial, sans-serif; font-size: 14.5px; line-height: 1.4; transform-origin: top left; }
+  #cv .side { width: 252px; flex: none; background: #0b1b34; color: #e9eef8; padding: 40px 24px 40px; }
+  #cv .main { flex: 1; min-width: 0; padding: 46px 40px 44px 38px; }
+  #cv .ph { width: 160px; height: 160px; border-radius: 50%; margin: 0 auto 26px; border: 5px solid #d9a93a; background: #17294a; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  #cv .ph img { width: 100%; height: 100%; object-fit: cover; display: block; max-width: none; }
+  #cv .ph span { font-size: 54px; font-weight: 700; color: #d9a93a; letter-spacing: .04em; }
+  #cv .side h4 { margin: 22px 0 8px; font-size: 13.5px; letter-spacing: .14em; text-transform: uppercase; color: #d9a93a; border-bottom: 1px solid rgba(217,169,58,.45); padding-bottom: 5px; }
+  #cv .side .dt { margin-bottom: 7px; font-size: 14px; overflow-wrap: anywhere; }
+  #cv .side .dt span { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: #9fb0cf; }
+  #cv .side ul { margin: 0; padding-left: 17px; font-size: 14px; }
+  #cv .side li { margin-bottom: 4px; }
+  #cv .side .rf { margin-bottom: 8px; font-size: 14px; }
+  #cv .side .rf b { display: block; }
+  #cv .nm { font-size: 35px; line-height: 1.05; font-weight: 800; text-transform: uppercase; color: #0b1b34; overflow-wrap: anywhere; }
+  #cv .pu { margin-top: 6px; font-size: 18px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #b4821f; }
+  #cv .bar2 { height: 4px; width: 90px; background: #d7142f; margin: 16px 0 6px; }
+  #cv .main h3 { margin: 22px 0 9px; font-size: 16px; letter-spacing: .14em; text-transform: uppercase; color: #0b1b34; display: flex; align-items: center; gap: 10px; }
+  #cv .main h3::after { content: ""; flex: 1; height: 2px; background: #d9dfeb; }
+  #cv .perfil { text-align: justify; font-size: 14.5px; }
+  #cv .xp { position: relative; padding: 0 0 12px 18px; border-left: 2px solid #d9dfeb; margin-left: 5px; }
+  #cv .xp::before { content: ""; position: absolute; left: -7px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: #d7142f; border: 2px solid #fff; box-shadow: 0 0 0 1px #d7142f; }
+  #cv .xp .co { font-weight: 800; font-size: 16px; color: #0b1b34; }
+  #cv .xp .cg { font-weight: 600; }
+  #cv .xp .pe { color: #5a667c; font-size: 13.5px; }
+  #cv .xp .tl { color: #5a667c; font-size: 13.5px; }
+  #cv .es { margin-bottom: 6px; }
+  #cv .es b { display: inline-block; min-width: 96px; color: #0b1b34; }
+  #cv .main ul { margin: 0; padding-left: 20px; }
+  #cv .main li { margin-bottom: 3px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <img src="logo.png" alt="Logo Guardias Paraguay" onerror="this.style.display='none'">
+    <div class="name">Guardias Paraguay<small>Currículum profesional</small></div>
+    <div class="hdr-right" id="hdrRight" hidden>
+      <a class="btn small" href="curriculum.html">CV simple</a>
+      <a class="btn small" href="admin.html">Panel</a>
+      <button type="button" class="btn small" id="logout">Salir</button>
+    </div>
+  </div>
+</header>
+
+<section class="loginbox" id="login" hidden>
+  <h1>Entrar</h1>
+  <p class="sub">Esta herramienta es privada.</p>
+  <form id="loginForm">
+    <div class="f"><label for="email">Correo</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="f"><label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="current-password" required></div>
+    <button class="btn red" type="submit" id="loginBtn" style="width:100%">Entrar</button>
+    <div class="loginerr" id="loginErr" hidden></div>
+  </form>
+</section>
+
+<div id="app" hidden>
+
+<div class="layout">
+  <div>
+    <h1>Currículum profesional</h1>
+    <p class="sub">Con foto, dos columnas y más secciones. Completá los datos y mirá cómo queda; después lo guardás en PDF o imagen. Lo que escribas (y la foto) no se guarda ni se envía a ningún lado.</p>
+
+    <div class="card">
+      <h2>Foto</h2>
+      <div class="f"><label for="fotoIn">Foto tipo carnet <span class="hint">(opcional; de frente, fondo liso)</span></label><input id="fotoIn" type="file" accept="image/*"></div>
+      <button type="button" class="btn small" id="fotoDel" hidden>Quitar foto</button>
+    </div>
+
+    <div class="card">
+      <h2>Datos personales</h2>
+      <div class="f"><label for="nombre">Nombre completo</label><input id="nombre" type="text" autocomplete="off" maxlength="80"></div>
+      <div class="f"><label for="puesto">Puesto al que aspira</label><input id="puesto" type="text" maxlength="50" value="Guardia de seguridad"></div>
+      <div class="f"><label for="cel">Celular (WhatsApp)</label><input id="cel" type="tel" inputmode="tel" maxlength="20" placeholder="0981 123 456"></div>
+      <div class="row2">
+        <div class="f"><label for="nac">Fecha de nacimiento</label><input id="nac" type="date"></div>
+        <div class="f"><label for="edad">Edad</label><input id="edad" type="number" inputmode="numeric" min="16" max="90"></div>
+      </div>
+      <div class="f"><label for="lugar">Lugar de nacimiento <span class="hint">(opcional)</span></label><input id="lugar" type="text" maxlength="60"></div>
+      <div class="row2">
+        <div class="f"><label for="ci">Cédula de identidad N°</label><input id="ci" type="text" inputmode="numeric" maxlength="12"></div>
+        <div class="f"><label for="civil">Estado civil</label>
+          <select id="civil"><option value="">—</option><option>Soltero/a</option><option>Casado/a</option><option>Unión de hecho</option><option>Divorciado/a</option><option>Viudo/a</option></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="f"><label for="nacion">Nacionalidad</label><input id="nacion" type="text" value="Paraguaya" maxlength="30"></div>
+        <div class="f"><label for="ciu">Ciudad <span class="hint">(opcional)</span></label><input id="ciu" type="text" maxlength="60"></div>
+      </div>
+      <div class="row2">
+        <div class="f"><label for="bar">Barrio <span class="hint">(opcional)</span></label><input id="bar" type="text" maxlength="60"></div>
+        <div class="f"><label for="dir">Dirección <span class="hint">(opcional)</span></label><input id="dir" type="text" maxlength="80" placeholder="Calle y número"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Perfil</h2>
+      <div class="f"><label for="perfil">Presentación <span class="hint">(podés cambiarla)</span></label><textarea id="perfil"></textarea></div>
+    </div>
+
+    <div class="card">
+      <h2>Estudios</h2>
+      <div class="f"><label for="prim">Educación primaria <span class="hint">(escuela)</span></label><input id="prim" type="text" maxlength="80" placeholder="Ej.: Escuela Básica N° 123"></div>
+      <div class="f"><label for="sec">Educación secundaria <span class="hint">(colegio)</span></label><input id="sec" type="text" maxlength="80" placeholder="Ej.: Colegio Nacional de Capiatá"></div>
+      <div class="f"><label for="sup">Educación superior <span class="hint">(opcional)</span></label><input id="sup" type="text" maxlength="80"></div>
+      <div class="f"><label for="carrera">Carrera <span class="hint">(opcional)</span></label><input id="carrera" type="text" maxlength="80"></div>
+      <div class="f"><label for="cursos">Cursos y capacitaciones <span class="hint">(opcional, uno por línea)</span></label><textarea id="cursos" placeholder="Ej.:&#10;Curso de vigilador&#10;Primeros auxilios"></textarea></div>
+    </div>
+
+    <div class="card">
+      <h2>Habilidades e idiomas</h2>
+      <div class="f"><label for="hab">Habilidades <span class="hint">(una por línea; borrá o cambiá las que no apliquen)</span></label><textarea id="hab"></textarea></div>
+      <div class="f"><label for="idi">Idiomas <span class="hint">(uno por línea)</span></label><textarea id="idi" style="min-height:70px"></textarea></div>
+    </div>
+
+    <div class="card">
+      <h2>Datos laborales <span style="text-transform:none;letter-spacing:0">(opcional)</span></h2>
+      <div class="f"><label for="carnet">Carnet de guardia</label>
+        <select id="carnet"><option value="">—</option><option>Vigente</option><option>En trámite</option><option>Vencido</option></select></div>
+      <div class="row2">
+        <div class="f"><label for="movil">Movilidad propia</label><select id="movil"><option value="">—</option><option>Sí</option><option>No</option></select></div>
+        <div class="f"><label for="turno">Disponibilidad</label><select id="turno"><option value="">—</option><option>Diurno</option><option>Nocturno</option><option>Rotativo</option><option>Tiempo completo</option></select></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Experiencia laboral</h2>
+      <div id="jobs"></div>
+      <button type="button" class="btn small" id="addJob">+ Agregar otra experiencia</button>
+    </div>
+
+    <div class="card">
+      <h2>Referencias personales</h2>
+      <div id="refs"></div>
+      <button type="button" class="btn small" id="addRef">+ Agregar otra referencia</button>
+    </div>
+
+    <button type="button" class="btn small" id="reset">Empezar de nuevo</button>
+  </div>
+
+  <div class="preview">
+    <h2>Vista previa</h2>
+    <div class="sheetwrap" id="wrap"><div id="cv"></div></div>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="bar-inner">
+    <button type="button" class="btn red" id="dlPdf">Guardar PDF</button>
+    <button type="button" class="btn" id="dlImg">Guardar imagen</button>
+    <button type="button" class="btn green" id="share" hidden>Compartir</button>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var CAMPOS = ["nombre","cel","nac","edad","lugar","ci","civil","nacion","ciu","bar","dir","perfil","prim","sec","sup","carrera","cursos","puesto","hab","idi","carnet","movil","turno"];
+  var foto = "";
+  var HAB0 = "Vigilancia y control de accesos\nElaboración de informes de novedades\nAtención y trato cordial\nTrabajo en equipo\nResponsabilidad y puntualidad", IDI0 = "Español – Nativo\nGuaraní – Fluido";
+  var jobs = [], perfilEditado = false;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function v(id) { return $(id).value.replace(/\s+/g, " ").trim(); }
+  var MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  function nuevoTrabajo() { return { empresa: "", cargo: "Guardia de seguridad", dm: "", da: "", hm: "", ha: "", actual: false, tel: "" }; }
+  function selMes(i, k, val, off) {
+    return '<select data-i="' + i + '" data-k="' + k + '"' + (off ? " disabled" : "") + '><option value="">Mes</option>' +
+      MESES.map(function (m) { return "<option" + (m === val ? " selected" : "") + ">" + m + "</option>"; }).join("") + "</select>";
+  }
+  function selAnio(i, k, val, off) {
+    var y = new Date().getFullYear(), o = '<select data-i="' + i + '" data-k="' + k + '"' + (off ? " disabled" : "") + '><option value="">Año</option>';
+    for (var a = y; a >= 1975; a--) o += "<option" + (String(a) === String(val) ? " selected" : "") + ">" + a + "</option>";
+    return o + "</select>";
+  }
+  // Primera letra de cada palabra en mayúscula (sin tocar el resto); SA, SRL, etc. en mayúsculas; "de", "la", "y"... en minúscula
+  function mayus(s) {
+    var peq = { de: 1, del: 1, la: 1, las: 1, los: 1, el: 1, y: 1, e: 1 };
+    var sig = { sa: "SA", srl: "SRL", eas: "EAS", saeca: "SAECA", ltda: "LTDA", "s.a.": "S.A.", "s.r.l.": "S.R.L.", "e.a.s.": "E.A.S." };
+    return String(s || "").trim().split(/\s+/).map(function (w, i) {
+      var l = w.toLowerCase();
+      if (sig[l]) return sig[l];
+      if (i > 0 && peq[l]) return l;
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(" ");
+  }
+  function periodo(j) {
+    var d = [j.dm, j.da].filter(Boolean).join(" ");
+    var h = j.actual ? "Actualidad" : [j.hm, j.ha].filter(Boolean).join(" ");
+    if (d && h) return d + " – " + h;
+    if (d) return "Desde " + d;
+    if (h) return "Hasta " + h;
+    return "";
+  }
+
+  function perfilBase() {
+    var e = parseInt($("edad").value, 10);
+    var ed = e > 0 ? "de " + e + " años, " : "";
+    return "Soy una persona " + ed + "responsable y puntual, con disposición para el trabajo en equipo y por objetivos. Me caracterizo por mi compromiso, el respeto a las normas y la capacidad de adaptación a las exigencias del puesto.";
+  }
+  function edadDesdeFecha() {
+    var f = $("nac").value; if (!f) return;
+    var n = new Date(f + "T00:00:00"), h = new Date();
+    if (isNaN(n)) return;
+    var e = h.getFullYear() - n.getFullYear();
+    if (h.getMonth() < n.getMonth() || (h.getMonth() === n.getMonth() && h.getDate() < n.getDate())) e--;
+    if (e > 0 && e < 100) $("edad").value = e;
+  }
+  function fechaLarga(f) { if (!f) return ""; var p = f.split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
+
+  // ---------- Formulario de experiencias ----------
+  function dibujarJobs() {
+    var box = $("jobs"); box.innerHTML = "";
+    jobs.forEach(function (j, i) {
+      var d = document.createElement("div"); d.className = "job";
+      d.innerHTML =
+        '<div class="jobhead"><span>Experiencia ' + (i + 1) + '</span>' + (jobs.length > 1 ? '<button type="button" class="btn small" data-del="' + i + '">Quitar</button>' : "") + "</div>" +
+        '<div class="f"><label>Empresa</label><input type="text" maxlength="80" data-i="' + i + '" data-k="empresa" value="' + esc(j.empresa) + '"></div>' +
+        '<div class="f"><label>Cargo</label><input type="text" maxlength="60" data-i="' + i + '" data-k="cargo" value="' + esc(j.cargo) + '"></div>' +
+        '<div class="f"><label>Teléfono de la empresa <span class="hint">(opcional)</span></label><input type="tel" inputmode="tel" maxlength="30" data-i="' + i + '" data-k="tel" value="' + esc(j.tel) + '"></div>' +
+        '<div class="f"><label>Desde (mes y año en que empezó)</label><div class="row2">' + selMes(i, "dm", j.dm) + selAnio(i, "da", j.da) + "</div></div>" +
+        '<div class="f"><label>Hasta (mes y año en que terminó)</label><div class="row2">' + selMes(i, "hm", j.hm, j.actual) + selAnio(i, "ha", j.ha, j.actual) + "</div>" +
+        '<label class="chk"><input type="checkbox" data-i="' + i + '" data-k="actual"' + (j.actual ? " checked" : "") + "> Sigo trabajando aquí</label></div>";
+      box.appendChild(d);
+    });
+  }
+  $("jobs").addEventListener("input", function (e) {
+    var t = e.target, i = t.getAttribute("data-i"); if (i === null) return;
+    if (t.type === "checkbox") {
+      jobs[+i].actual = t.checked;
+      [].slice.call(t.closest(".job").querySelectorAll('select[data-k="hm"],select[data-k="ha"]')).forEach(function (s) { s.disabled = t.checked; });
+    } else jobs[+i][t.getAttribute("data-k")] = t.value;
+    dibujar();
+  });
+  $("jobs").addEventListener("click", function (e) {
+    var i = e.target.getAttribute("data-del"); if (i === null) return;
+    jobs.splice(+i, 1); if (!jobs.length) jobs.push(nuevoTrabajo()); dibujarJobs(); dibujar();
+  });
+  $("addJob").addEventListener("click", function () { if (jobs.length < 8) { jobs.push(nuevoTrabajo()); dibujarJobs(); } });
+
+  // ---------- Referencias personales ----------
+  var refs = [];
+  function nuevaRef() { return { nombre: "", cel: "" }; }
+  function dibujarRefs() {
+    var box = $("refs"); box.innerHTML = "";
+    refs.forEach(function (r, i) {
+      var d = document.createElement("div"); d.className = "job";
+      d.innerHTML =
+        '<div class="jobhead"><span>Referencia ' + (i + 1) + '</span>' + (refs.length > 1 ? '<button type="button" class="btn small" data-delr="' + i + '">Quitar</button>' : "") + "</div>" +
+        '<div class="f"><label>Nombre y apellido</label><input type="text" maxlength="80" data-r="' + i + '" data-k="nombre" value="' + esc(r.nombre) + '"></div>' +
+        '<div class="f"><label>Celular</label><input type="tel" inputmode="tel" maxlength="20" data-r="' + i + '" data-k="cel" value="' + esc(r.cel) + '"></div>';
+      box.appendChild(d);
+    });
+  }
+  $("refs").addEventListener("input", function (e) {
+    var t = e.target, i = t.getAttribute("data-r"); if (i === null) return;
+    refs[+i][t.getAttribute("data-k")] = t.value; dibujar();
+  });
+  $("refs").addEventListener("click", function (e) {
+    var i = e.target.getAttribute("data-delr"); if (i === null) return;
+    refs.splice(+i, 1); if (!refs.length) refs.push(nuevaRef()); dibujarRefs(); dibujar();
+  });
+  $("addRef").addEventListener("click", function () { if (refs.length < 4) { refs.push(nuevaRef()); dibujarRefs(); } });
+
+  // ---------- Hoja ----------
+  function iniciales(n) { var p = n.split(/\s+/).filter(Boolean); return ((p[0] || "").charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : "")).toUpperCase() || "CV"; }
+  function lineas(id) { return $(id).value.split("\n").map(function (x) { return x.replace(/\s+/g, " ").trim(); }).filter(Boolean); }
+  function dt(l, val) { return val ? '<div class="dt"><span>' + esc(l) + "</span>" + esc(val) + "</div>" : ""; }
+  function sbSec(t, html) { return html ? "<h4>" + esc(t) + "</h4>" + html : ""; }
+  function dibujar() {
+    var nom = v("nombre"), e = parseInt($("edad").value, 10);
+    var side = '<div class="ph">' + (foto ? '<img src="' + foto + '" alt="">' : "<span>" + esc(iniciales(nom)) + "</span>") + "</div>";
+    side += sbSec("Contacto", dt("Celular", v("cel")) + dt("Ciudad", v("ciu")) + dt("Barrio", v("bar")) + dt("Dirección", v("dir")));
+    side += sbSec("Datos personales", dt("Fecha de nacimiento", fechaLarga($("nac").value)) + dt("Lugar de nacimiento", v("lugar")) + dt("Cédula de identidad", v("ci")) +
+      dt("Edad", e > 0 ? e + " años" : "") + dt("Estado civil", v("civil")) + dt("Nacionalidad", v("nacion")));
+    side += sbSec("Información laboral", dt("Carnet de guardia", v("carnet")) + dt("Movilidad propia", v("movil")) + dt("Disponibilidad", v("turno")));
+    var rs = refs.filter(function (r) { return r.nombre.trim(); });
+
+    var m = '<div class="nm">' + esc(nom || "Nombre y apellido") + "</div>";
+    if (v("puesto")) m += '<div class="pu">' + esc(v("puesto")) + "</div>";
+    m += '<div class="bar2"></div>';
+    if ($("perfil").value.trim()) m += "<h3>Perfil</h3><div class=\"perfil\">" + esc($("perfil").value.trim()).replace(/\n/g, "<br>") + "</div>";
+    var js = jobs.filter(function (j) { return j.empresa.trim(); });
+    if (js.length) {
+      m += "<h3>Experiencia laboral</h3>";
+      js.forEach(function (j) {
+        m += '<div class="xp"><div class="co">' + esc(mayus(j.empresa)) + "</div>" + (j.cargo.trim() ? '<div class="cg">' + esc(j.cargo.trim()) + "</div>" : "") +
+          (periodo(j) ? '<div class="pe">' + esc(periodo(j)) + "</div>" : "") + ((j.tel || "").trim() ? '<div class="tl">Tel.: ' + esc(j.tel.trim()) + "</div>" : "") + "</div>";
+      });
+    }
+    function es(l, val) { return val ? '<div class="es"><b>' + esc(l) + "</b>" + esc(val) + "</div>" : ""; }
+    var est = es("Primaria", v("prim")) + es("Secundaria", v("sec")) + es("Superior", v("sup")) + es("Carrera", v("carrera"));
+    if (est) m += "<h3>Estudios</h3>" + est;
+    var cur = lineas("cursos");
+    if (cur.length) m += "<h3>Cursos y capacitaciones</h3><ul>" + cur.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
+    var hb = lineas("hab"); if (hb.length) m += "<h3>Habilidades</h3><ul>" + hb.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    var id = lineas("idi"); if (id.length) m += "<h3>Idiomas</h3><ul>" + id.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    if (rs.length) m += "<h3>Referencias personales</h3>" + rs.map(function (r) { return '<div class="es"><b style="min-width:0;margin-right:10px">' + esc(mayus(r.nombre)) + "</b>" + esc(r.cel.trim()) + "</div>"; }).join("");
+    $("cv").innerHTML = '<div class="side">' + side + '</div><div class="main">' + m + "</div>";
+    ajustar();
+  }
+
+  // ---------- Foto (se queda en el navegador) ----------
+  $("fotoIn").addEventListener("change", function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    if (!/^image\//.test(f.type)) { aviso("Elegí un archivo de imagen."); return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var s = Math.min(im.width, im.height), c = document.createElement("canvas"); c.width = c.height = 480;
+        c.getContext("2d").drawImage(im, (im.width - s) / 2, (im.height - s) * 0.2, s, s, 0, 0, 480, 480);
+        foto = c.toDataURL("image/jpeg", 0.9); $("fotoDel").hidden = false; dibujar();
+      };
+      im.onerror = function () { aviso("No se pudo leer esa imagen."); };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(f);
+  });
+  $("fotoDel").addEventListener("click", function () { foto = ""; $("fotoIn").value = ""; this.hidden = true; dibujar(); });
+
+  function ajustar() {
+    var w = $("wrap").clientWidth, s = Math.min(1, w / 794);
+    $("cv").style.transform = s < 1 ? "scale(" + s + ")" : "none";
+    $("wrap").style.height = Math.ceil($("cv").offsetHeight * s) + "px";
+  }
+  window.addEventListener("resize", ajustar);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustar);
+
+  CAMPOS.forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      if (id === "nac") edadDesdeFecha();
+      if (id === "perfil") perfilEditado = true;
+      if ((id === "edad" || id === "nac") && !perfilEditado) $("perfil").value = perfilBase();
+      dibujar();
+    });
+  });
+
+  $("reset").addEventListener("click", function () {
+    CAMPOS.forEach(function (id) { $(id).value = ""; });
+    $("nacion").value = "Paraguaya"; $("puesto").value = "Guardia de seguridad"; $("hab").value = HAB0; $("idi").value = IDI0; foto = ""; $("fotoIn").value = ""; $("fotoDel").hidden = true; perfilEditado = false; $("perfil").value = perfilBase();
+    jobs = [nuevoTrabajo()]; refs = [nuevaRef()]; dibujarJobs(); dibujarRefs(); dibujar(); window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // ---------- Exportar ----------
+  function aviso(t) { var el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(function () { el.hidden = true; }, 3500); }
+  function nombreArchivo(ext) {
+    var n = (v("nombre") || "curriculum").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, "_");
+    return "CV_" + (n || "curriculum") + "." + ext;
+  }
+  function capturar() {
+    if (!window.html2canvas) return Promise.reject(new Error("lib"));
+    var host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;background:#fff;";
+    var clon = $("cv").cloneNode(true); clon.style.transform = "none"; host.appendChild(clon); document.body.appendChild(host);
+    return html2canvas(clon, { scale: 2.5, backgroundColor: "#ffffff", useCORS: true, logging: false })
+      .then(function (c) { document.body.removeChild(host); return c; }, function (e) { document.body.removeChild(host); throw e; });
+  }
+  function aBlobPng(c) { return new Promise(function (ok) { c.toBlob(ok, "image/png"); }); }
+  function aPdf(c) {
+    var J = window.jspdf && window.jspdf.jsPDF; if (!J) throw new Error("lib");
+    var pdf = new J({ unit: "mm", format: "a4", compress: true });
+    var pw = 210, ph = 297, pxPage = Math.floor(c.width * ph / pw), y = 0, first = true;
+    while (y < c.height - 2) {
+      var h = Math.min(pxPage, c.height - y), part = document.createElement("canvas");
+      part.width = c.width; part.height = h;
+      var g = part.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, part.width, h); g.drawImage(c, 0, y, c.width, h, 0, 0, c.width, h);
+      if (!first) pdf.addPage();
+      pdf.addImage(part.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, pw, h * pw / c.width);
+      y += pxPage; first = false;
+    }
+    return pdf;
+  }
+  function descargar(blob, nombre) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  function hacer(btn, tarea) {
+    if (!v("nombre")) { aviso("Escribí primero el nombre completo."); $("nombre").focus(); return; }
+    var t = btn.textContent; btn.disabled = true; btn.textContent = "Generando...";
+    capturar().then(tarea).catch(function () { aviso("No se pudo generar el archivo. Revisá tu conexión e intentá de nuevo."); })
+      .then(function () { btn.disabled = false; btn.textContent = t; });
+  }
+  $("dlPdf").addEventListener("click", function () { hacer(this, function (c) { aPdf(c).save(nombreArchivo("pdf")); }); });
+  $("dlImg").addEventListener("click", function () { hacer(this, function (c) { return aBlobPng(c).then(function (b) { descargar(b, nombreArchivo("png")); }); }); });
+
+  // Compartir (WhatsApp, etc.) solo donde el celular lo permite
+  try {
+    var probe = new File(["x"], "x.pdf", { type: "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [probe] })) $("share").hidden = false;
+  } catch (e) {}
+  $("share").addEventListener("click", function () {
+    hacer(this, function (c) {
+      var blob = aPdf(c).output("blob"), f = new File([blob], nombreArchivo("pdf"), { type: "application/pdf" });
+      return navigator.share({ files: [f], title: "Currículum profesional" }).catch(function () {});
+    });
+  });
+
+  // ---------- Acceso (misma cuenta que el panel) ----------
+  var SUPABASE_URL = "https://kempsskmldgcczhgvkkj.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_VUFUL8flS2r5XUn7XrdXbg_PmpDbYI5";
+  var sb = null;
+  function mostrarLogin(msg) {
+    $("app").hidden = true; $("hdrRight").hidden = true; $("login").hidden = false;
+    $("loginErr").hidden = !msg; $("loginErr").textContent = msg || "";
+  }
+  function entrar() { $("login").hidden = true; $("app").hidden = false; $("hdrRight").hidden = false; ajustar(); }
+  if (!window.supabase) { mostrarLogin("No se pudo cargar el sistema de acceso. Revisá tu conexión y actualizá la página."); }
+  else {
+    sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    sb.auth.getSession().then(function (r) { if (r.data && r.data.session) entrar(); else mostrarLogin(); });
+    sb.auth.onAuthStateChange(function (ev) { if (ev === "SIGNED_OUT") mostrarLogin(); });
+  }
+  $("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault(); if (!sb) return; $("loginErr").hidden = true; $("loginBtn").disabled = true;
+    sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pass").value }).then(function (r) {
+      $("loginBtn").disabled = false;
+      if (r.error || !r.data.session) { mostrarLogin("Correo o contraseña incorrectos."); return; }
+      $("pass").value = ""; entrar();
+    });
+  });
+  $("logout").addEventListener("click", function () { if (sb) sb.auth.signOut(); });
+
+  // ---------- Inicio ----------
+  jobs = [nuevoTrabajo()]; refs = [nuevaRef()]; $("hab").value = HAB0; $("idi").value = IDI0; $("perfil").value = perfilBase(); dibujarJobs(); dibujarRefs(); dibujar();
+})();
+</script>
+</body>
+</html>
