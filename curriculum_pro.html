@@ -495,8 +495,21 @@
   });
   $("logout").addEventListener("click", function () { if (sb) sb.auth.signOut(); });
 
+  // ---------- Datos que llegan desde el panel (se borran al leerse) ----------
+  function aplicarPrefill() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem("cv_prefill") || "null"); localStorage.removeItem("cv_prefill"); } catch (e) { d = null; }
+    if (!d || !d.t || Date.now() - d.t > 10 * 60 * 1000) return;
+    function set(id, val) { if (val !== undefined && val !== null && val !== "" && $(id)) $(id).value = val; }
+    set("nombre", d.nombre); set("cel", d.cel); set("edad", d.edad); set("ci", d.ci); set("ciu", d.ciu); set("bar", d.bar); set("dir", d.dir);
+    if ($("turno") && d.turno) set("turno", d.turno);
+    if ($("movil") && d.movil) set("movil", d.movil);
+    if (d.empresas && d.empresas.length) jobs = d.empresas.slice(0, 8).map(function (n) { var j = nuevoTrabajo(); j.empresa = n; return j; });
+    $("perfil").value = perfilBase();
+  }
+
   // ---------- Inicio ----------
-  jobs = [nuevoTrabajo()]; refs = [nuevaRef()]; $("hab").value = HAB0; $("idi").value = IDI0; $("perfil").value = perfilBase(); dibujarJobs(); dibujarRefs(); dibujar();
+  jobs = [nuevoTrabajo()]; refs = [nuevaRef()]; $("hab").value = HAB0; $("idi").value = IDI0; $("perfil").value = perfilBase(); aplicarPrefill(); dibujarJobs(); dibujarRefs(); dibujar();
 })();
 </script>
 </body>

@@ -367,6 +367,7 @@
         + '<div class="contact"><span>Contacto: <b>' + esc(p.telefono) + '</b></span><a href="' + waLink(p.telefono) + '" target="_blank" rel="noopener">Abrir WhatsApp</a></div>'
         + '<div class="actions"><button class="primary small" type="button" data-copy="' + i + '">Copiar ficha</button>'
         + '<a class="btn" href="https://wa.me/?text=' + encodeURIComponent(fichaText(p)) + '" target="_blank" rel="noopener">Enviar por WhatsApp</a>'
+        + '<button class="small" type="button" data-cv="' + i + '" data-t="s">CV simple</button><button class="small" type="button" data-cv="' + i + '" data-t="p">CV profesional</button>'
         + '<button class="small" type="button" data-del="' + i + '">Eliminar</button></div>'
         + "</article>";
     }).join("");
@@ -431,7 +432,21 @@
   }
   $("copyAll").addEventListener("click", function () { if (shown.length) copy(shown.map(fichaText).join("\n\n----------\n\n"), shown.length + " fichas copiadas"); });
 
+  function crearCV(p, t) {
+    if (!p) return;
+    function tit(s) { return String(s || "").trim().split(/\s+/).filter(Boolean).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }).join(" "); }
+    var emp = Array.isArray(p.empresas_anteriores) ? p.empresas_anteriores : String(p.empresas_anteriores || "").split(/\s*;\s*/);
+    emp = emp.map(function (x) { return String(x).trim(); }).filter(function (x) { return x && !/^(ninguna|otra)$/i.test(x); });
+    var ced = String(p.cedula || "").replace(/\D/g, "");
+    var d = { t: Date.now(), nombre: tit((p.nombres || "") + " " + (p.apellidos || "")), cel: p.telefono || "", edad: p.edad || "", ci: ced.length >= 5 ? ced : "",
+      ciu: p.ciudad || "", bar: p.barrio || "", dir: p.direccion || "", turno: p.disponibilidad === "Diurno" || p.disponibilidad === "Nocturno" || p.disponibilidad === "Rotativo" ? p.disponibilidad : "",
+      movil: p.movilidad_propia ? "Sí" : "No", empresas: emp };
+    try { localStorage.setItem("cv_prefill", JSON.stringify(d)); } catch (e) { alert("Tu navegador no deja pasar los datos al generador."); return; }
+    window.open(t === "p" ? "curriculum_pro.html" : "curriculum.html", "_blank");
+  }
   $("grid").addEventListener("click", function (e) {
+    var cvb = e.target.closest("[data-cv]");
+    if (cvb) { crearCV(shown[+cvb.getAttribute("data-cv")], cvb.getAttribute("data-t")); return; }
     var c = e.target.closest("[data-copy]");
     if (c) { copy(fichaText(shown[+c.getAttribute("data-copy")]), "Ficha copiada"); return; }
     var b = e.target.closest("[data-del]"); if (!b) return;
