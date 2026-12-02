@@ -609,12 +609,16 @@
       sin_antecedentes: $("editAntecedentes").checked
     };
 
-    var btn = $(this).querySelector('button[type="submit"]');
+    var btn = this.querySelector('button[type="submit"]');
     btn.disabled = true; btn.textContent = "Guardando...";
 
     sb.from("postulantes").update(datos).eq("id", id).then(function(r) {
       btn.disabled = false; btn.textContent = "Guardar cambios";
-      if (r.error) { toast("Error al guardar: " + r.error.message); return; }
+      if (r.error) { 
+        console.error("Error de Supabase:", r.error);
+        toast("Error al guardar: " + r.error.message); 
+        return; 
+      }
       
       var p = people.find(function(x) { return x.id === id; });
       if (p) {
