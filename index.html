@@ -132,6 +132,7 @@
   .empresa .num { display: block; margin-top: 8px; font-size: .85rem; color: var(--muted); }
   .foot { margin-top: 28px; text-align: center; color: var(--muted); font-size: .8rem; }
   .foot b { color: var(--gold); }
+  .foot a.delwa { color: var(--gold); font-weight: 700; white-space: nowrap; }
 
   @media (max-width: 480px) {
     h1 { font-size: 1.4rem; }
@@ -236,6 +237,12 @@
         <div class="err" hidden></div>
       </div>
 
+      <div class="field" data-f="carnet">
+        <span class="q">¿Tiene carnet de conducir?</span>
+        <div class="opts" id="carnet"></div>
+        <div class="err" hidden></div>
+      </div>
+
       <div class="field" data-f="educacion">
         <span class="q">Educación</span>
         <div class="opts" id="educacion"></div>
@@ -290,7 +297,10 @@
     <span class="num">0992 644 708</span>
   </div>
 
-    <div class="foot">Tus datos se usan únicamente para contactarte con ofertas laborales.<br><b>Guardias Paraguay</b></div>
+    <div class="foot">Tus datos se usan únicamente para contactarte con ofertas laborales.<br>
+      Si en algún momento querés que tus datos sean eliminados de nuestro sistema, enviá un mensaje al
+      <a class="delwa" href="https://wa.me/595986273949?text=Hola%2C%20solicito%20la%20eliminaci%C3%B3n%20de%20mis%20datos%20de%20su%20sistema." target="_blank" rel="noopener">0986 273 949</a>
+      solicitando tu exclusión.<br><b>Guardias Paraguay</b></div>
 </div>
 
 <script>
@@ -339,6 +349,7 @@
 
   radios("guardia", "guardia", ["Sí", "No"]);
   radios("movilidad", "movilidad", ["Sí", "No"]);
+  radios("carnet", "carnet", ["Sí", "No"]);
   radios("educacion", "educacion", ["Primaria", "Secundaria"]);
   radios("antecedentes", "antecedentes", ["Sí", "No"]);
   radios("disponibilidad", "disponibilidad", ["Diurno", "Nocturno", "Rotativo"]);
@@ -428,7 +439,7 @@
 
     var d = {}, errores = 0, primero = null;
     function bad(name, text) { fieldError(name, text); errores++; if (!primero) primero = name; }
-    ["nombres","apellidos","cedula","edad","telefono","dep","ciudad","barrio","guardia","movilidad","educacion","antecedentes","disponibilidad","empresas","consent"].forEach(function (n) { fieldError(n, ""); });
+    ["nombres","apellidos","cedula","edad","telefono","dep","ciudad","barrio","guardia","movilidad","carnet","educacion","antecedentes","disponibilidad","empresas","consent"].forEach(function (n) { fieldError(n, ""); });
 
     d.nombres = limpiar($("nombres").value);   if (d.nombres.length < 2) bad("nombres", "Escribí tus nombres.");
     d.apellidos = limpiar($("apellidos").value); if (d.apellidos.length < 2) bad("apellidos", "Escribí tus apellidos.");
@@ -452,6 +463,7 @@
 
     var g = checkedVal("guardia");       if (!g) bad("guardia", "Elegí una opción."); d.trabajo_guardia = g === "Sí";
     var m = checkedVal("movilidad");     if (!m) bad("movilidad", "Elegí una opción."); d.movilidad_propia = m === "Sí";
+    var c = checkedVal("carnet");        if (!c) bad("carnet", "Elegí una opción."); d.tiene_carnet = c === "Sí";
     d.educacion = checkedVal("educacion"); if (!d.educacion) bad("educacion", "Elegí una opción.");
     var a = checkedVal("antecedentes");  if (!a) bad("antecedentes", "Elegí una opción."); d.sin_antecedentes = a === "Sí";
     d.disponibilidad = checkedVal("disponibilidad"); if (!d.disponibilidad) bad("disponibilidad", "Elegí una opción.");

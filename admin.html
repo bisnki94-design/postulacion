@@ -118,6 +118,7 @@
       </div>
       <div class="row">
         <label class="check"><input id="fMov" type="checkbox"> Con movilidad propia</label>
+        <label class="check"><input id="fCar" type="checkbox"> Con carnet de conducir</label>
         <label class="check"><input id="fExp" type="checkbox"> Ya trabajó de guardia</label>
         <label class="check"><input id="fAnt" type="checkbox"> Sin antecedentes (declarado)</label>
       </div>
@@ -190,6 +191,7 @@
   function norm(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function yn(b) { return b ? "Sí" : "No"; }
+  function ynN(b) { return b == null ? "Sin dato" : (b ? "Sí" : "No"); }
   function fullName(p) { return (p.nombres + " " + p.apellidos).replace(/\s+/g, " ").trim(); }
   function fmtDate(ts) {
     try { return new Date(ts).toLocaleDateString("es-PY", { timeZone: "America/Asuncion", day: "2-digit", month: "2-digit", year: "numeric" }); }
@@ -299,7 +301,7 @@
   function visibles() {
     var q = norm($("q").value), city = $("city").value, bar = $("barrio").value;
     var ct = $("fContact").value;
-    var ne = $("noEmp").value, mov = $("fMov").checked, exp = $("fExp").checked, ant = $("fAnt").checked, w = parseInt($("when").value, 10);
+    var ne = $("noEmp").value, mov = $("fMov").checked, car = $("fCar").checked, exp = $("fExp").checked, ant = $("fAnt").checked, w = parseInt($("when").value, 10);
     var desde = w ? Date.now() - (w === 1 ? 24 : w * 24) * 3600 * 1000 : 0;
     if (w === 1) { var d0 = new Date(); d0.setHours(0, 0, 0, 0); desde = d0.getTime(); }
     return people.filter(function (p) {
@@ -307,6 +309,7 @@
       if (city && norm(p.ciudad) !== city) return false;
       if (bar && norm(p.barrio) !== bar) return false;
       if (mov && !p.movilidad_propia) return false;
+      if (car && !p.tiene_carnet) return false;
       if (exp && !p.trabajo_guardia) return false;
       if (ant && !p.sin_antecedentes) return false;
       if (ne && (p.empresas_anteriores || []).map(norm).indexOf(ne) > -1) return false;
@@ -320,7 +323,7 @@
   function fichaText(p) {
     var L = ["FICHA DE POSTULANTE", "Nombre: " + fullName(p), "Edad: " + p.edad + " años", "Ciudad: " + p.ciudad];
     if (p.barrio) L.push("Barrio / zona: " + p.barrio);
-    L.push("Experiencia como guardia: " + yn(p.trabajo_guardia), "Movilidad propia: " + yn(p.movilidad_propia), "Educación: " + p.educacion, "Disponibilidad: " + p.disponibilidad);
+    L.push("Experiencia como guardia: " + yn(p.trabajo_guardia), "Movilidad propia: " + yn(p.movilidad_propia), "Carnet de conducir: " + ynN(p.tiene_carnet), "Educación: " + p.educacion, "Disponibilidad: " + p.disponibilidad);
     if ((p.empresas_anteriores || []).length) L.push("Empresas anteriores: " + p.empresas_anteriores.join(", "));
     if ($("inclAnt").checked) L.push("Antecedentes penales: " + (p.sin_antecedentes ? "Libre" : "No libre") + " (declarado por el postulante, no verificado)");
     if ($("inclPhone").checked) L.push("Teléfono: " + p.telefono);
@@ -350,6 +353,7 @@
         + (p.direccion ? "<dt>Dirección</dt><dd>" + esc(p.direccion) + "</dd>" : "")
         + "<dt>Experiencia como guardia</dt><dd>" + yn(p.trabajo_guardia) + "</dd>"
         + "<dt>Movilidad propia</dt><dd>" + yn(p.movilidad_propia) + "</dd>"
+        + "<dt>Carnet de conducir</dt><dd>" + ynN(p.tiene_carnet) + "</dd>"
         + "<dt>Educación</dt><dd>" + esc(p.educacion) + "</dd>"
         + "<dt>Disponibilidad</dt><dd>" + esc(p.disponibilidad) + "</dd>"
         + "<dt>Antecedentes</dt><dd>" + (p.sin_antecedentes ? "Libre" : "No libre") + ' <span class="muted">(declarado)</span></dd>'
@@ -361,6 +365,7 @@
         + (p._dup ? '<span class="chip warn">Repetido (misma ' + p._dup + ')</span>' : "")
         + (p.ultimo_contacto ? '<span class="chip ok">Contactado el ' + fmtDate(p.ultimo_contacto) + "</span>" : "")
         + '<span class="chip ' + (p.movilidad_propia ? "ok" : "") + '">' + (p.movilidad_propia ? "Con movilidad" : "Sin movilidad") + "</span>"
+        + (p.tiene_carnet ? '<span class="chip ok">Con carnet</span>' : "")
         + '<span class="chip ' + (p.trabajo_guardia ? "ok" : "") + '">' + (p.trabajo_guardia ? "Con experiencia" : "Sin experiencia") + "</span>"
         + (p.trabajo_guardia && (p.empresas_anteriores || []).indexOf("Ninguna") > -1 ? '<span class="chip warn">Revisar: dice tener experiencia pero ninguna empresa</span>' : "")
         + "</div>"
@@ -375,7 +380,7 @@
   }
   $("more").addEventListener("click", function () { limit += PAGE; render(); });
 
-  ["q", "city", "barrio", "when", "noEmp", "fMov", "fExp", "fAnt", "inclPhone", "inclAnt", "inclCed", "inclDir", "fContact"].forEach(function (id) {
+  ["q", "city", "barrio", "when", "noEmp", "fMov", "fCar", "fExp", "fAnt", "inclPhone", "inclAnt", "inclCed", "inclDir", "fContact"].forEach(function (id) {
     $(id).addEventListener(id === "q" ? "input" : "change", function () {
       if (id === "city") llenarBarrios();
       limit = PAGE; render();
@@ -492,7 +497,7 @@
 
   // ---------- CSV ----------
   $("csv").addEventListener("click", function () {
-    var cols = ["creado_en", "nombres", "apellidos", "cedula", "edad", "telefono", "departamento", "ciudad", "barrio", "direccion", "trabajo_guardia", "movilidad_propia", "educacion", "sin_antecedentes", "disponibilidad", "empresas_anteriores"];
+    var cols = ["creado_en", "nombres", "apellidos", "cedula", "edad", "telefono", "departamento", "ciudad", "barrio", "direccion", "trabajo_guardia", "movilidad_propia", "tiene_carnet", "educacion", "sin_antecedentes", "disponibilidad", "empresas_anteriores"];
     var rows = [cols.join(",")].concat(people.map(function (p) {
       return cols.map(function (c) {
         var v = p[c]; if (Array.isArray(v)) v = v.join("; "); if (v == null) v = "";
