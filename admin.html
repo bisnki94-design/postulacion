@@ -28,7 +28,7 @@
   .row > * { min-width: 0; }
   h1 { font-size: 1.4rem; margin: 0; }
   input, select, button, textarea { font: inherit; color: var(--text); }
-  input[type=text], input[type=search], input[type=email], input[type=password], select, textarea {
+  input[type=text], input[type=search], input[type=email], input[type=password], input[type=number], select, textarea {
     background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 44px;
   }
   input[type=search] { flex: 1 1 200px; }
@@ -74,6 +74,7 @@
   .warow a.btn { flex: none; background: #1fa855; border-color: #1fa855; color: #fff; }
   details summary { cursor: pointer; font-weight: 700; }
   .newb { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding: 8px 0; }
+  .editform .row label { flex: 1 1 200px; }
 </style>
 </head>
 <body>
@@ -172,6 +173,50 @@
     <div class="muted" id="waCount"></div>
     <div id="waList"></div>
     <div class="row"><button type="button" id="waClose">Cerrar</button></div>
+  </div>
+</div>
+
+<!-- Modal para Editar Postulante -->
+<div id="editModal" class="modal" hidden>
+  <div class="sheet" style="width:min(100%, 620px); max-height:92vh; overflow:auto;">
+    <h2 style="margin:0;font-size:1.15rem">Editar postulante</h2>
+    <form id="editForm" class="editform">
+      <input type="hidden" id="editId">
+      <div class="row">
+        <label style="flex:1">Nombres<br><input id="editNombres" type="text" style="width:100%" required></label>
+        <label style="flex:1">Apellidos<br><input id="editApellidos" type="text" style="width:100%" required></label>
+      </div>
+      <div class="row">
+        <label style="flex:1">Cédula<br><input id="editCedula" type="text" style="width:100%"></label>
+        <label style="flex:1">Edad<br><input id="editEdad" type="number" min="18" max="80" style="width:100%" required></label>
+      </div>
+      <div class="row">
+        <label style="flex:1">Teléfono<br><input id="editTelefono" type="text" style="width:100%" required></label>
+        <label style="flex:1">Departamento<br><input id="editDepartamento" type="text" style="width:100%" required></label>
+      </div>
+      <div class="row">
+        <label style="flex:1">Ciudad<br><input id="editCiudad" type="text" style="width:100%" required></label>
+        <label style="flex:1">Barrio<br><input id="editBarrio" type="text" style="width:100%"></label>
+      </div>
+      <div class="row">
+        <label style="flex:1">Dirección<br><input id="editDireccion" type="text" style="width:100%"></label>
+        <label style="flex:1">Educación<br><input id="editEducacion" type="text" style="width:100%" required></label>
+      </div>
+      <div class="row">
+        <label style="flex:1">Disponibilidad<br><input id="editDisponibilidad" type="text" style="width:100%" required></label>
+        <label style="flex:1">Empresas anteriores (separadas por coma)<br><input id="editEmpresas" type="text" style="width:100%"></label>
+      </div>
+      <div class="row">
+        <label class="check"><input id="editTrabajoGuardia" type="checkbox"> Trabajó de guardia</label>
+        <label class="check"><input id="editMovilidad" type="checkbox"> Tiene movilidad propia</label>
+        <label class="check"><input id="editCarnet" type="checkbox"> Tiene carnet de guardia</label>
+        <label class="check"><input id="editAntecedentes" type="checkbox"> Libre de antecedentes</label>
+      </div>
+      <div class="row" style="margin-top:10px; justify-content:flex-end;">
+        <button type="button" id="editCancel" class="small">Cancelar</button>
+        <button type="submit" class="primary small">Guardar cambios</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -362,7 +407,7 @@
         + "<dt>Postuló el</dt><dd>" + fmtDate(p.creado_en) + "</dd>"
         + "</dl>"
         + '<div class="chips"><span class="chip">' + esc(p.disponibilidad) + "</span>"
-        + (p._dup ? '<span class="chip warn">Repetido (misma ' + p._dup + ')</span>' : "")
+        + (p._dup ? '<span class="chip warn">Repetido (misma ' + p._dup + ")</span>" : "")
         + (p.ultimo_contacto ? '<span class="chip ok">Contactado el ' + fmtDate(p.ultimo_contacto) + "</span>" : "")
         + '<span class="chip ' + (p.movilidad_propia ? "ok" : "") + '">' + (p.movilidad_propia ? "Con movilidad" : "Sin movilidad") + "</span>"
         + (p.tiene_carnet ? '<span class="chip ok">Con carnet de guardia</span>' : "")
@@ -373,6 +418,7 @@
         + '<div class="actions"><button class="primary small" type="button" data-copy="' + i + '">Copiar ficha</button>'
         + '<a class="btn" href="https://wa.me/?text=' + encodeURIComponent(fichaText(p)) + '" target="_blank" rel="noopener">Enviar por WhatsApp</a>'
         + '<button class="small" type="button" data-cv="' + i + '" data-t="s">CV simple</button><button class="small" type="button" data-cv="' + i + '" data-t="p">CV profesional</button>'
+        + '<button class="small" type="button" data-edit="' + i + '">Editar</button>'
         + '<button class="small" type="button" data-del="' + i + '">Eliminar</button></div>'
         + "</article>";
     }).join("");
@@ -454,6 +500,10 @@
     if (cvb) { crearCV(shown[+cvb.getAttribute("data-cv")], cvb.getAttribute("data-t")); return; }
     var c = e.target.closest("[data-copy]");
     if (c) { copy(fichaText(shown[+c.getAttribute("data-copy")]), "Ficha copiada"); return; }
+    
+    var ed = e.target.closest("[data-edit]");
+    if (ed) { abrirEdicion(shown[+ed.getAttribute("data-edit")]); return; }
+
     var b = e.target.closest("[data-del]"); if (!b) return;
     if (!b.getAttribute("data-armed")) {
       b.setAttribute("data-armed", "1"); b.textContent = "Tocá de nuevo para eliminar";
@@ -509,6 +559,72 @@
       var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "postulantes-" + new Date().toISOString().slice(0, 10) + ".csv";
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
     } catch (e) { toast("No se pudo descargar el archivo."); }
+  });
+
+  // ---------- Editar Postulante ----------
+  function abrirEdicion(p) {
+    $("editId").value = p.id;
+    $("editNombres").value = p.nombres || "";
+    $("editApellidos").value = p.apellidos || "";
+    $("editCedula").value = p.cedula || "";
+    $("editEdad").value = p.edad || "";
+    $("editTelefono").value = p.telefono || "";
+    $("editDepartamento").value = p.departamento || "";
+    $("editCiudad").value = p.ciudad || "";
+    $("editBarrio").value = p.barrio || "";
+    $("editDireccion").value = p.direccion || "";
+    $("editEducacion").value = p.educacion || "";
+    $("editDisponibilidad").value = p.disponibilidad || "";
+    $("editEmpresas").value = Array.isArray(p.empresas_anteriores) ? p.empresas_anteriores.join(", ") : (p.empresas_anteriores || "");
+    $("editTrabajoGuardia").checked = !!p.trabajo_guardia;
+    $("editMovilidad").checked = !!p.movilidad_propia;
+    $("editCarnet").checked = !!p.tiene_carnet;
+    $("editAntecedentes").checked = !!p.sin_antecedentes;
+    $("editModal").hidden = false;
+  }
+
+  $("editCancel").addEventListener("click", function() { $("editModal").hidden = true; });
+
+  $("editForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    var id = $("editId").value;
+    var empresas = $("editEmpresas").value.split(",").map(function(s){ return s.trim(); }).filter(Boolean);
+    
+    var datos = {
+      nombres: $("editNombres").value.trim(),
+      apellidos: $("editApellidos").value.trim(),
+      cedula: $("editCedula").value.trim() || null,
+      edad: parseInt($("editEdad").value, 10),
+      telefono: $("editTelefono").value.trim(),
+      departamento: $("editDepartamento").value.trim(),
+      ciudad: $("editCiudad").value.trim(),
+      barrio: $("editBarrio").value.trim() || null,
+      direccion: $("editDireccion").value.trim() || null,
+      educacion: $("editEducacion").value.trim(),
+      disponibilidad: $("editDisponibilidad").value.trim(),
+      empresas_anteriores: empresas,
+      trabajo_guardia: $("editTrabajoGuardia").checked,
+      movilidad_propia: $("editMovilidad").checked,
+      tiene_carnet: $("editCarnet").checked,
+      sin_antecedentes: $("editAntecedentes").checked
+    };
+
+    var btn = $(this).querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = "Guardando...";
+
+    sb.from("postulantes").update(datos).eq("id", id).then(function(r) {
+      btn.disabled = false; btn.textContent = "Guardar cambios";
+      if (r.error) { toast("Error al guardar: " + r.error.message); return; }
+      
+      var p = people.find(function(x) { return x.id === id; });
+      if (p) {
+        Object.assign(p, datos);
+        marcarRepetidos();
+        render();
+      }
+      $("editModal").hidden = true;
+      toast("Postulante actualizado correctamente");
+    });
   });
 
   start();
