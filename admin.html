@@ -170,6 +170,7 @@
     <p class="muted">Escribí el mensaje. <b>{nombre}</b> se cambia por el nombre de cada postulante. Después tocá <b>WhatsApp</b> en cada uno: se abre su chat con el mensaje listo y solo tenés que enviarlo.</p>
     <textarea id="waMsg" style="min-height:120px"></textarea>
     <label class="check"><input id="waHide" type="checkbox" checked> Ocultar los que ya contacté</label>
+    <label class="check"><input id="waApp" type="checkbox" checked> Abrir directo en la app de WhatsApp (sin pestaña nueva)</label>
     <div class="muted" id="waCount"></div>
     <div id="waList"></div>
     <div class="row"><button type="button" id="waClose">Cerrar</button></div>
@@ -440,6 +441,12 @@
   function waSave(t) { try { localStorage.setItem("waMsg", t); } catch (e) { } }
   function primerNombre(p) { var w = String(p.nombres || "").trim().split(/\s+/)[0] || ""; return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }
   function waTexto(p) { return $("waMsg").value.replace(/\{nombre\}/gi, primerNombre(p)).replace(/\{ciudad\}/gi, p.ciudad || "").trim(); }
+  function waApp() { try { return localStorage.getItem("waApp") !== "0"; } catch (e) { return true; } }
+  function waDigits(tel) { var d = String(tel).replace(/\D/g, ""); if (d.indexOf("595") !== 0) d = d.charAt(0) === "0" ? "595" + d.slice(1) : "595" + d; return d; }
+  function waHref(p) {
+    var t = encodeURIComponent(waTexto(p));
+    return $("waApp").checked ? "whatsapp://send?phone=" + waDigits(p.telefono) + "&text=" + t : waLink(p.telefono) + "?text=" + t;
+  }
   function waRender() {
     var hide = $("waHide").checked;
     waRows = waList.filter(function (p) { return !(hide && p.ultimo_contacto && !p._ahora); });
@@ -448,15 +455,16 @@
     $("waList").innerHTML = waRows.length ? waRows.map(function (p, i) {
       return '<div class="warow' + (p._ahora ? " done" : "") + '"><span><b>' + esc(fullName(p)) + '</b><br><span class="muted">' + esc(p.ciudad) + " · " + esc(p.telefono)
         + (p.ultimo_contacto && !p._ahora ? " · contactado el " + fmtDate(p.ultimo_contacto) : "") + "</span></span>"
-        + '<a class="btn" target="_blank" rel="noopener" data-wa="' + i + '" href="' + waLink(p.telefono) + "?text=" + encodeURIComponent(waTexto(p)) + '">' + (p._ahora ? "Enviado ✓" : "WhatsApp") + "</a></div>";
+        + '<a class="btn"' + ($("waApp").checked ? "" : ' target="wa" rel="noopener"') + ' data-wa="' + i + '" href="' + esc(waHref(p)) + '">' + (p._ahora ? "Enviado ✓" : "WhatsApp") + "</a></div>";
     }).join("") : '<div class="empty">No hay postulantes para contactar con estos filtros.</div>';
   }
   $("waAll").addEventListener("click", function () {
     if (!shown.length) { toast("No hay postulantes en la lista."); return; }
-    waList = shown.slice(); $("waMsg").value = waLoad(); $("waModal").hidden = false; waRender();
+    waList = shown.slice(); $("waMsg").value = waLoad(); $("waApp").checked = waApp(); $("waModal").hidden = false; waRender();
   });
   $("waMsg").addEventListener("input", function () { waSave(this.value); waRender(); });
   $("waHide").addEventListener("change", waRender);
+  $("waApp").addEventListener("change", function () { try { localStorage.setItem("waApp", this.checked ? "1" : "0"); } catch (e) { } waRender(); });
   $("waClose").addEventListener("click", function () { $("waModal").hidden = true; waList.forEach(function (p) { delete p._ahora; }); render(); });
   $("waList").addEventListener("click", function (e) {
     var a = e.target.closest("[data-wa]"); if (!a) return;
@@ -491,7 +499,7 @@
     var ced = String(p.cedula || "").replace(/\D/g, "");
     var d = { t: Date.now(), nombre: tit((p.nombres || "") + " " + (p.apellidos || "")), cel: p.telefono || "", edad: p.edad || "", ci: ced.length >= 5 ? ced : "",
       ciu: p.ciudad || "", bar: p.barrio || "", dir: p.direccion || "", turno: p.disponibilidad === "Diurno" || p.disponibilidad === "Nocturno" || p.disponibilidad === "Rotativo" ? p.disponibilidad : "",
-      movil: p.movilidad_propia ? "Sí" : "No", empresas: emp };
+      movil: p.movilidad_propia ? "Sí" : "No", carnet: p.tiene_carnet ? "Vigente" : "", empresas: emp };
     try { localStorage.setItem("cv_prefill", JSON.stringify(d)); } catch (e) { alert("Tu navegador no deja pasar los datos al generador."); return; }
     window.open(t === "p" ? "curriculum_pro.html" : "curriculum.html", "_blank");
   }
