@@ -36,6 +36,7 @@
   button { cursor: pointer; background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; font-weight: 600; min-height: 44px; }
   button:hover { border-color: var(--gold); }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.warn { background: var(--warn); border-color: var(--warn); color: #fff; }
   button.small { min-height: 34px; padding: 5px 10px; font-size: .85rem; }
   :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   label.check { display: flex; gap: 7px; align-items: center; min-height: 40px; font-size: .92rem; }
@@ -143,6 +144,7 @@
     <div class="row" style="justify-content: space-between">
       <span class="count" id="count"></span>
       <div class="row">
+        <button type="button" id="btnAutoDup" class="warn" hidden>Eliminar Duplicados Automáticamente</button>
         <button type="button" id="refresh">Actualizar</button>
         <button type="button" id="csv">Descargar CSV</button>
         <button type="button" id="waAll">Contactar por WhatsApp</button>
@@ -170,7 +172,6 @@
     <p class="muted">Escribí el mensaje. <b>{nombre}</b> se cambia por el nombre de cada postulante. Después tocá <b>WhatsApp</b> en cada uno: se abre su chat con el mensaje listo y solo tenés que enviarlo.</p>
     <textarea id="waMsg" style="min-height:120px"></textarea>
     <label class="check"><input id="waHide" type="checkbox" checked> Ocultar los que ya contacté</label>
-    <label class="check"><input id="waApp" type="checkbox" checked> Abrir directo en la app de WhatsApp (sin pestaña nueva)</label>
     <div class="muted" id="waCount"></div>
     <div id="waList"></div>
     <div class="row"><button type="button" id="waClose">Cerrar</button></div>
@@ -223,13 +224,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-  // ============================================================
-  // Mismos datos de conexión que usaste en index.html
-  // (clave Publishable o anon; NUNCA la secret / service_role)
-  // ============================================================
   var SUPABASE_URL = "https://kempsskmldgcczhgvkkj.supabase.co";
   var SUPABASE_ANON_KEY = "sb_publishable_VUFUL8flS2r5XUn7XrdXbg_PmpDbYI5";
-  // ============================================================
 
   var $ = function (id) { return document.getElementById(id); };
   var sb = null, people = [], ciudades = [], barriosDB = [], shown = [], limit = 60, PAGE = 60;
@@ -240,10 +236,10 @@
   function ynN(b) { return b == null ? "Sin dato" : (b ? "Sí" : "No"); }
   function fullName(p) { return (p.nombres + " " + p.apellidos).replace(/\s+/g, " ").trim(); }
   function fmtDate(ts) {
-    try { return new Date(ts).toLocaleDateString("es-PY", { timeZone: "America/Asuncion", day: "2-digit", month: "2-digit", year: "numeric" }); }
+    try { return new Date(ts).toLocaleDateString("es-PY", { timeZone: "America/Asuncion", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
     catch (e) { return String(ts || "").slice(0, 10); }
   }
-  function toast(msg) { var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2400); }
+  function toast(msg) { var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3000); }
 
   // ---------- Sesión ----------
   function showLogin(msg) {
@@ -303,6 +299,7 @@
       $("count").textContent = "No se pudieron cargar los datos. Probá Actualizar o entrá de nuevo.";
     });
   }
+  
   function marcarRepetidos() {
     var ced = {}, tel = {};
     function k1(p) { var c = String(p.cedula || "").replace(/\D/g, ""); return c.length >= 5 ? c : ""; }
@@ -312,6 +309,14 @@
       var a = k1(p), b = k2(p);
       p._dup = (a && ced[a] > 1) ? "cédula" : (b && tel[b] > 1) ? "teléfono" : "";
     });
+    
+    // Mostrar u ocultar botón de eliminar duplicados
+    var hayDups = people.some(function(p) { return p._dup; });
+    $("btnAutoDup").hidden = !hayDups;
+    if (hayDups) {
+      var totalDups = people.filter(function(p) { return p._dup; }).length;
+      $("btnAutoDup").textContent = "Eliminar Duplicados Automáticamente (" + totalDups + ")";
+    }
   }
   $("refresh").addEventListener("click", cargar);
 
@@ -441,12 +446,6 @@
   function waSave(t) { try { localStorage.setItem("waMsg", t); } catch (e) { } }
   function primerNombre(p) { var w = String(p.nombres || "").trim().split(/\s+/)[0] || ""; return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }
   function waTexto(p) { return $("waMsg").value.replace(/\{nombre\}/gi, primerNombre(p)).replace(/\{ciudad\}/gi, p.ciudad || "").trim(); }
-  function waApp() { try { return localStorage.getItem("waApp") !== "0"; } catch (e) { return true; } }
-  function waDigits(tel) { var d = String(tel).replace(/\D/g, ""); if (d.indexOf("595") !== 0) d = d.charAt(0) === "0" ? "595" + d.slice(1) : "595" + d; return d; }
-  function waHref(p) {
-    var t = encodeURIComponent(waTexto(p));
-    return $("waApp").checked ? "whatsapp://send?phone=" + waDigits(p.telefono) + "&text=" + t : waLink(p.telefono) + "?text=" + t;
-  }
   function waRender() {
     var hide = $("waHide").checked;
     waRows = waList.filter(function (p) { return !(hide && p.ultimo_contacto && !p._ahora); });
@@ -455,16 +454,15 @@
     $("waList").innerHTML = waRows.length ? waRows.map(function (p, i) {
       return '<div class="warow' + (p._ahora ? " done" : "") + '"><span><b>' + esc(fullName(p)) + '</b><br><span class="muted">' + esc(p.ciudad) + " · " + esc(p.telefono)
         + (p.ultimo_contacto && !p._ahora ? " · contactado el " + fmtDate(p.ultimo_contacto) : "") + "</span></span>"
-        + '<a class="btn"' + ($("waApp").checked ? "" : ' target="wa" rel="noopener"') + ' data-wa="' + i + '" href="' + esc(waHref(p)) + '">' + (p._ahora ? "Enviado ✓" : "WhatsApp") + "</a></div>";
+        + '<a class="btn" target="_blank" rel="noopener" data-wa="' + i + '" href="' + waLink(p.telefono) + "?text=" + encodeURIComponent(waTexto(p)) + '">' + (p._ahora ? "Enviado ✓" : "WhatsApp") + "</a></div>";
     }).join("") : '<div class="empty">No hay postulantes para contactar con estos filtros.</div>';
   }
   $("waAll").addEventListener("click", function () {
     if (!shown.length) { toast("No hay postulantes en la lista."); return; }
-    waList = shown.slice(); $("waMsg").value = waLoad(); $("waApp").checked = waApp(); $("waModal").hidden = false; waRender();
+    waList = shown.slice(); $("waMsg").value = waLoad(); $("waModal").hidden = false; waRender();
   });
   $("waMsg").addEventListener("input", function () { waSave(this.value); waRender(); });
   $("waHide").addEventListener("change", waRender);
-  $("waApp").addEventListener("change", function () { try { localStorage.setItem("waApp", this.checked ? "1" : "0"); } catch (e) { } waRender(); });
   $("waClose").addEventListener("click", function () { $("waModal").hidden = true; waList.forEach(function (p) { delete p._ahora; }); render(); });
   $("waList").addEventListener("click", function (e) {
     var a = e.target.closest("[data-wa]"); if (!a) return;
@@ -472,7 +470,7 @@
     p._ahora = true; a.textContent = "Enviado ✓"; a.closest(".warow").classList.add("done");
     var ahora = new Date().toISOString();
     sb.from("postulantes").update({ ultimo_contacto: ahora }).eq("id", p.id).then(function (r) {
-      if (r.error) { toast("No se pudo marcar como contactado (¿corriste el SQL?)."); return; }
+      if (r.error) { toast("No se pudo marcar como contactado."); return; }
       p.ultimo_contacto = ahora;
     });
   });
@@ -636,6 +634,66 @@
       }
       $("editModal").hidden = true;
       toast("Postulante actualizado correctamente");
+    });
+  });
+
+  // ---------- Eliminar Duplicados Automáticamente ----------
+  $("btnAutoDup").addEventListener("click", function() {
+    if (!confirm("¿Estás seguro? Se eliminarán todas las fichas duplicadas (misma cédula o teléfono), conservando únicamente la más reciente de cada grupo.")) return;
+    
+    var btn = this;
+    btn.disabled = true; btn.textContent = "Procesando...";
+
+    var groups = {};
+    function k1(p) { var c = String(p.cedula || "").replace(/\D/g, ""); return c.length >= 5 ? c : ""; }
+    function k2(p) { var t = String(p.telefono || "").replace(/\D/g, ""); return t.length >= 8 ? t.slice(-9) : ""; }
+
+    // Agrupar
+    people.forEach(function(p) {
+      var key = k1(p) || k2(p);
+      if (!key) return;
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(p);
+    });
+
+    var idsABorrar = [];
+    
+    // Filtrar y elegir cuál borrar
+    Object.keys(groups).forEach(function(key) {
+      var group = groups[key];
+      if (group.length > 1) {
+        // Ordenar descendente (más nuevo primero)
+        group.sort(function(a,b) { return new Date(b.creado_en) - new Date(a.creado_en); });
+        // Guardar los IDs de todos menos el primero (el más nuevo)
+        for (var i = 1; i < group.length; i++) {
+          idsABorrar.push(group[i].id);
+        }
+      }
+    });
+
+    if (!idsABorrar.length) {
+      toast("No se encontraron duplicados.");
+      btn.disabled = false; btn.textContent = "Eliminar Duplicados Automáticamente";
+      return;
+    }
+
+    // Borrar de a uno en Supabase (Promise.all)
+    Promise.all(idsABorrar.map(function(id) {
+      return sb.from("postulantes").delete().eq("id", id);
+    })).then(function(results) {
+      var errores = results.filter(function(r) { return r.error; });
+      if (errores.length) {
+        toast("Hubo un error al borrar " + errores.length + " fichas.");
+      } else {
+        toast("¡Éxito! Se eliminaron " + idsABorrar.length + " fichas duplicadas.");
+        // Limpiar del array local y recargar
+        people = people.filter(function(x) { return idsABorrar.indexOf(x.id) === -1; });
+        marcarRepetidos();
+        llenarFiltros();
+        render();
+      }
+      btn.disabled = false;
+      btn.textContent = "Eliminar Duplicados Automáticamente";
     });
   });
 
